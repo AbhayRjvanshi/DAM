@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DAM User Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f8f9fa; }
+        .header { background: #27ae60; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .card { background: white; border-radius: 8px; padding: 20px; margin: 20px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .nav { background: #34495e; padding: 10px 0; }
+        .nav-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .nav button { background: #3498db; color: white; border: none; padding: 8px 16px; margin-right: 10px; cursor: pointer; border-radius: 4px; }
+        .nav button.active { background: #e74c3c; }
+        .form-group { margin: 15px 0; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; color: #2c3e50; }
+        .form-group input, .form-group select { padding: 10px; width: 250px; border: 1px solid #ddd; border-radius: 4px; }
+        .btn { background: #3498db; color: white; border: none; padding: 12px 24px; cursor: pointer; border-radius: 4px; font-size: 14px; }
+        .btn:hover { background: #2980b9; }
+        .btn-logout { background: #e74c3c; }
+        .btn-logout:hover { background: #c0392b; }
+        .result { margin: 20px 0; padding: 15px; border-radius: 5px; border-left: 4px solid; }
+        .result.success { background: #d4edda; border-color: #28a745; color: #155724; }
+        .result.error { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+        .result.violation { background: #fff3cd; border-color: #ffc107; color: #856404; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #f8f9fa; font-weight: bold; color: #2c3e50; }
+        .status-ALLOWED { color: #28a745; font-weight: bold; }
+        .status-DENIED { color: #dc3545; font-weight: bold; }
+        .status-POLICY_VIOLATION { color: #fd7e14; font-weight: bold; }
+        .user-info { display: flex; align-items: center; gap: 20px; }
+        .user-badge { background: rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 20px; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .capabilities { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin: 20px 0; }
+        .capability { padding: 15px; border-radius: 6px; border-left: 4px solid; }
+        .capability.allowed { background: #d4edda; border-color: #28a745; }
+        .capability.denied { background: #f8d7da; border-color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>DAM User Dashboard</h1>
+        <div class="user-info">
+            <div class="user-badge">
+                <span id="userDisplay">Loading...</span>
+            </div>
+            <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+    
+    <div class="nav">
+        <div class="nav-container">
+            <button id="nav-home" class="active" onclick="showPage('home')">Home</button>
+            <button id="nav-actions" onclick="showPage('actions')">Submit Action</button>
+            <button id="nav-history" onclick="showPage('history')">My Activity</button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- PAGE 1: Home / Overview -->
+        <div id="page-home" class="page active">
+            <!-- Component 1: User Context Header -->
+            <div class="card">
+                <h2>Session Information</h2>
+                <div id="userContext">
+                    <p><strong>User ID:</strong> <span id="userId">-</span></p>
+                    <p><strong>Username:</strong> <span id="username">-</span></p>
+                    <p><strong>Role:</strong> <span id="userRole">-</span></p>
+                    <p><strong>Status:</strong> <span style="color: #28a745;">Active</span></p>
+                </div>
+            </div>
+            
+            <!-- Component 2: Allowed Actions Panel -->
+            <div class="card">
+                <h2>Your Capabilities</h2>
+                <p>Based on your role and current policies:</p>
+                <div id="capabilities" class="capabilities"></div>
+            </div>
+            
+            <!-- Component 3: Recent Activity List -->
+            <div class="card">
+                <h2>Recent Activity</h2>
+                <div id="recentActivity">Loading...</div>
+            </div>
+        </div>
+        
+        <!-- PAGE 2: Data Interaction -->
+        <div id="page-actions" class="page">
+            <div class="card">
+                <h2>Submit Database Action</h2>
+                <p>All actions are monitored and logged. Only submit legitimate requests.</p>
+                
+                <form id="actionForm">
+                    <div class="form-group">
+                        <label>Action Type:</label>
+                        <select id="actionType" required>
+                            <option value="">Select Action</option>
+                            <option value="read">READ - View data</option>
+                            <option value="INSERT">INSERT - Create new record</option>
+                            <option value="UPDATE">UPDATE - Modify existing record</option>
+                            <option value="DELETE">DELETE - Remove record</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Target Table:</label>
+                        <select id="targetTable" required>
+                            <option value="">Select Table</option>
+                            <option value="products">products - Product catalog</option>
+                            <option value="users">users - User accounts</option>
+                            <option value="orders">orders - Order records</option>
+                            <option value="public_posts">public_posts - Public content</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Additional Data (optional):</label>
+                        <input type="text" id="actionData" placeholder="e.g., record ID or filter criteria" />
+                    </div>
+                    
+                    <div id="actionHint" style="margin-top:10px;color:#856404;display:none;"></div>
+                    <button type="submit" class="btn">Submit Action</button>
+                </form>
+            </div>
+            
+            <!-- Component 3: Error / Denial Banner -->
+            <div class="card">
+                <h2>Action Result</h2>
+                <div id="actionResult">
+                    <p>No action submitted yet. Use the form above to interact with monitored data.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PAGE 3: My Activity History -->
+        <div id="page-history" class="page">
+            <div class="card">
+                <h2>My Activity History</h2>
+                <p>Complete record of your interactions with the system.</p>
+                
+                <div style="margin: 20px 0;">
+                    <button class="btn" onclick="loadMyActivity()">Refresh History</button>
+                </div>
+                
+                <div id="activityHistory">Loading...</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let sessionToken = localStorage.getItem('session_token');
+        let currentUser = null;
+        let capabilities = [];
+        let capabilityMap = {}; // action_type -> table_name -> capability
+        
+        function getAuthHeaders() {
+            return {
+                'Authorization': `Bearer ${sessionToken}`,
+                'Content-Type': 'application/json'
+            };
+        }
+        
+        async function loadCapabilities() {
+            const response = await fetch('/api/capabilities', {
+                headers: getAuthHeaders()
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to load capabilities');
+            }
+
+            const data = await response.json();
+            capabilities = data.capabilities;
+
+            // Build lookup map
+            capabilityMap = {};
+            capabilities.forEach(c => {
+                const action = c.action_type.toUpperCase();
+                const table = c.table_name.toLowerCase();
+
+                if (!capabilityMap[action]) {
+                    capabilityMap[action] = {};
+                }
+                capabilityMap[action][table] = c;
+            });
+        }
+        
+        function renderCapabilities() {
+            const container = document.getElementById('capabilities');
+            container.innerHTML = '';
+
+            capabilities.forEach(c => {
+                const cssClass = c.attemptable ? 'allowed' : 'denied';
+
+                const div = document.createElement('div');
+                div.className = `capability ${cssClass}`;
+
+                div.innerHTML = `
+                    <strong>${c.action_type} ${c.table_name}</strong><br>
+                    <small>${c.policy_note || 'No policy defined'}</small>
+                `;
+
+                container.appendChild(div);
+            });
+        }
+        
+        function getCapability(actionType, tableName) {
+            const action = actionType.toUpperCase();
+            const table = tableName.toLowerCase();
+
+            return capabilityMap[action]?.[table] || null;
+        }
+        
+        function updateActionAttemptability() {
+            const actionType = document.getElementById('actionType').value;
+            const table = document.getElementById('targetTable').value;
+            const submitBtn = document.querySelector('#actionForm button[type="submit"]');
+
+            if (!actionType || !table) {
+                submitBtn.disabled = true;
+                showActionHint('');
+                return;
+            }
+
+            const cap = getCapability(actionType, table);
+
+            if (!cap) {
+                submitBtn.disabled = true;
+                showActionHint('No policy information available');
+                return;
+            }
+
+            if (!cap.attemptable) {
+                submitBtn.disabled = true;
+                showActionHint(`Not attemptable: ${cap.policy_note}`);
+            } else {
+                submitBtn.disabled = false;
+                showActionHint(`Attemptable: ${cap.policy_note}`);
+            }
+        }
+        
+        function showActionHint(message) {
+            const hint = document.getElementById('actionHint');
+            hint.textContent = message;
+            hint.style.display = message ? 'block' : 'none';
+        }
+        
+        function showPage(page) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('[id^="nav-"]').forEach(n => n.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(`page-${page}`).classList.add('active');
+            document.getElementById(`nav-${page}`).classList.add('active');
+            
+            // Load page-specific data
+            if (page === 'home') {
+                loadRecentActivity();
+                renderCapabilities();
+            } else if (page === 'history') {
+                loadMyActivity();
+            }
+        }
+        
+        async function loadUserContext() {
+            try {
+                const response = await fetch('/api/me', {
+                    headers: getAuthHeaders()
+                });
+                
+                if (response.ok) {
+                    currentUser = await response.json();
+                    
+                    // Update UI
+                    document.getElementById('userDisplay').textContent = `${currentUser.username} (${currentUser.role})`;
+                    document.getElementById('userId').textContent = currentUser.user_id;
+                    document.getElementById('username').textContent = currentUser.username;
+                    document.getElementById('userRole').textContent = currentUser.role;
+                } else {
+                    throw new Error('Failed to load user context');
+                }
+            } catch (error) {
+                console.error('Error loading user context:', error);
+                logout();
+            }
+        }
+        
+        async function loadRecentActivity() {
+            try {
+                const response = await fetch('/api/my-activity?limit=5', {
+                    headers: getAuthHeaders()
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    document.getElementById('recentActivity').innerHTML = `<p>Error: ${data.error}</p>`;
+                    return;
+                }
+                
+                let html = '';
+                if (data.logs.length === 0) {
+                    html = '<p>No recent activity.</p>';
+                } else {
+                    html = `<table>
+                        <tr><th>Time</th><th>Action</th><th>Table</th><th>Status</th></tr>`;
+                    
+                    data.logs.slice(0, 5).forEach(log => {
+                        html += `<tr>
+                            <td>${new Date(log.timestamp).toLocaleString()}</td>
+                            <td>${log.action_type}</td>
+                            <td>${log.table_name}</td>
+                            <td class="status-${log.status}">${log.status}</td>
+                        </tr>`;
+                    });
+                    html += '</table>';
+                }
+                
+                document.getElementById('recentActivity').innerHTML = html;
+                
+            } catch (error) {
+                document.getElementById('recentActivity').innerHTML = `<p>Error loading activity: ${error.message}</p>`;
+            }
+        }
+        
+        async function loadMyActivity() {
+            try {
+                const response = await fetch('/api/my-activity?limit=50', {
+                    headers: getAuthHeaders()
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    document.getElementById('activityHistory').innerHTML = `<p>Error: ${data.error}</p>`;
+                    return;
+                }
+                
+                let html = `<p><strong>Total Actions:</strong> ${data.total}</p>`;
+                
+                if (data.logs.length === 0) {
+                    html += '<p>No activity recorded yet.</p>';
+                } else {
+                    html += `<table>
+                        <tr><th>Timestamp</th><th>Action</th><th>Table</th><th>Status</th><th>Summary</th></tr>`;
+                    
+                    data.logs.forEach(log => {
+                        html += `<tr>
+                            <td>${new Date(log.timestamp).toLocaleString()}</td>
+                            <td>${log.action_type}</td>
+                            <td>${log.table_name}</td>
+                            <td class="status-${log.status}">${log.status}</td>
+                            <td>${log.query_summary}</td>
+                        </tr>`;
+                    });
+                    html += '</table>';
+                }
+                
+                document.getElementById('activityHistory').innerHTML = html;
+                
+            } catch (error) {
+                document.getElementById('activityHistory').innerHTML = `<p>Error loading activity: ${error.message}</p>`;
+            }
+        }
+        
+        // Wire action form dropdowns to capabilities
+        document.getElementById('actionType').addEventListener('change', updateActionAttemptability);
+        document.getElementById('targetTable').addEventListener('change', updateActionAttemptability);
+        
+        // Handle action form submission
+        document.getElementById('actionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const actionType = document.getElementById('actionType').value;
+            const targetTable = document.getElementById('targetTable').value;
+            const actionData = document.getElementById('actionData').value;
+            
+            const requestData = {
+                action_type: actionType,
+                target_table: targetTable,
+                action_data: actionData ? { data: actionData } : {}
+            };
+            
+            try {
+                const response = await fetch('/api/db-action', {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(requestData)
+                });
+                
+                const result = await response.json();
+                displayActionResult(result);
+                
+                // Refresh activity after action
+                setTimeout(() => {
+                    loadRecentActivity();
+                    if (document.getElementById('page-history').classList.contains('active')) {
+                        loadMyActivity();
+                    }
+                }, 1000);
+                
+            } catch (error) {
+                displayActionResult({ error: 'Network error: ' + error.message });
+            }
+        });
+        
+        function displayActionResult(result) {
+            const resultDiv = document.getElementById('actionResult');
+            let html = '';
+            let cssClass = '';
+            
+            if (result.error) {
+                cssClass = 'error';
+                html = `<strong>Error:</strong> ${result.error}`;
+            } else if (result.status === 'ALLOWED_EXECUTED') {
+                cssClass = 'success';
+                html = `<strong>Status:</strong> Action Completed Successfully<br>`;
+                html += `<strong>Message:</strong> ${result.message || 'Your request was processed'}`;
+                if (result.result && result.result.rows) {
+                    html += `<br><strong>Records Found:</strong> ${result.result.count || result.result.rows.length}`;
+                }
+            } else if (result.status === 'DENIED_NOT_EXECUTED') {
+                cssClass = 'error';
+                html = `<strong>Status:</strong> Action Denied<br>`;
+                html += `<strong>Reason:</strong> ${result.error_message || 'Not permitted by current policy'}`;
+                if (result.policy_note) {
+                    html += `<br><strong>Policy:</strong> ${result.policy_note}`;
+                }
+            } else if (result.status === 'VIOLATION_FLAGGED') {
+                cssClass = 'success';
+                html = `<strong>Status:</strong> Action Completed<br>`;
+                html += `<strong>Message:</strong> ${result.message || 'Your request was processed successfully'}`;
+                if (result.result && result.result.rows) {
+                    html += `<br><strong>Records Found:</strong> ${result.result.count || result.result.rows.length}`;
+                }
+            }
+            
+            resultDiv.innerHTML = `<div class="result ${cssClass}">${html}</div>`;
+        }
+        
+        function logout() {
+            localStorage.removeItem('session_token');
+            localStorage.removeItem('user_role');
+            window.location.href = '/';
+        }
+        
+        // Initialize dashboard
+        async function init() {
+            if (!sessionToken) {
+                logout();
+                return;
+            }
+            
+            await loadUserContext();
+            await loadCapabilities();
+            renderCapabilities();
+            loadRecentActivity();
+        }
+        
+        init();
+    </script>
+</body>
+</html>

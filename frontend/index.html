@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DAM System</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Data Access Monitor</h1>
+        <div id="error" class="error"></div>
+        
+        <div id="loginForm">
+            <h2>Login</h2>
+            <input type="text" id="username" placeholder="Username (admin or user)" />
+            <input type="password" id="password" placeholder="Password (123456)" />
+            <button onclick="auth.login()">Login</button>
+            <p><a href="#" onclick="showRegister()">Register new user account</a></p>
+            <div class="help">
+                <p><strong>Demo Accounts:</strong></p>
+                <p>Admin: Username=admin, Password=123456</p>
+                <p>User: Username=user, Password=123456</p>
+            </div>
+        </div>
+        
+        <div id="registerForm" style="display:none;">
+            <h2>Register</h2>
+            <input type="text" id="regUsername" placeholder="Username" />
+            <input type="password" id="regPassword" placeholder="Password" />
+            <button onclick="auth.register()">Register</button>
+            <p><a href="#" onclick="showLogin()">Back to login</a></p>
+        </div>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('error').textContent = '';
+        }
+        
+        function showLogin() {
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('error').textContent = '';
+        }
+    </script>
+</body>
+</html>

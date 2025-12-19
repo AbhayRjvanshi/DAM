@@ -1,0 +1,134 @@
+/* Admin Dashboard CSS - Truth Presentation Layer */
+body { 
+    font-family: Arial, sans-serif; 
+    margin: 0; 
+}
+
+.header { 
+    background: #2c3e50; 
+    color: white; 
+    padding: 15px; 
+    display: flex; 
+    justify-content: space-between; 
+}
+
+.nav { 
+    background: #34495e; 
+    padding: 10px; 
+}
+
+.nav button { 
+    background: #3498db; 
+    color: white; 
+    border: none; 
+    padding: 8px 16px; 
+    margin-right: 10px; 
+    cursor: pointer; 
+}
+
+.nav button.active { 
+    background: #e74c3c; 
+}
+
+.content { 
+    padding: 20px; 
+}
+
+.filters { 
+    background: #ecf0f1; 
+    padding: 15px; 
+    margin-bottom: 20px; 
+}
+
+.filters input, .filters select { 
+    margin: 5px; 
+    padding: 5px; 
+}
+
+/* Truth States */
+.loading { 
+    color: #3498db; 
+    font-style: italic; 
+}
+
+.error { 
+    color: #e74c3c; 
+    background: #fadbd8; 
+    padding: 10px; 
+    border-radius: 4px; 
+    margin: 10px 0; 
+}
+
+.denied { 
+    color: #e74c3c; 
+    font-weight: bold; 
+}
+
+.empty-state { 
+    color: #7f8c8d; 
+    text-align: center; 
+    padding: 40px; 
+}
+
+/* Data Display */
+table { 
+    width: 100%; 
+    border-collapse: collapse; 
+}
+
+th, td { 
+    border: 1px solid #ddd; 
+    padding: 8px; 
+    text-align: left; 
+}
+
+th { 
+    background: #f2f2f2; 
+}
+
+/* Status Truth Indicators */
+.status-ALLOWED { 
+    color: green; 
+}
+
+.status-DENIED { 
+    color: red; 
+}
+
+.status-POLICY_VIOLATION { 
+    color: orange; 
+    font-weight: bold; 
+}
+
+/* Severity Truth Indicators */
+.severity-HIGH { 
+    background: #ffebee; 
+}
+
+.severity-MEDIUM { 
+    background: #fff3e0; 
+}
+
+.severity-LOW { 
+    background: #f3e5f5; 
+}
+
+/* Health Truth Indicators */
+.health-good { 
+    color: green; 
+}
+
+.health-bad { 
+    color: red; 
+}
+
+/* Capabilities Truth Indicators */
+.attemptable-yes { 
+    color: #27ae60; 
+    font-weight: bold; 
+}
+
+.attemptable-no { 
+    color: #e74c3c; 
+    font-weight: bold; 
+}

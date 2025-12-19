@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DAM User Dashboard</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body class="dashboard">
+    <div class="dashboard">
+        <div class="header">
+            <h1>DAM User Dashboard</h1>
+            <div class="user-info">
+                <div class="user-badge">
+                    <span id="userDisplay">Loading...</span>
+                </div>
+                <button class="btn-logout" onclick="auth.logout()">Logout</button>
+            </div>
+        </div>
+        
+        <div class="nav">
+            <button id="nav-home" class="active" onclick="showPage('home')">Home</button>
+            <button id="nav-actions" onclick="showPage('actions')">Submit Action</button>
+            <button id="nav-history" onclick="showPage('history')">My Activity</button>
+        </div>
+        
+        <!-- PAGE 1: Home / Overview -->
+        <div id="page-home" class="page">
+            <!-- User Context -->
+            <div class="card">
+                <h2>Session Information</h2>
+                <div id="userContext">
+                    <p><strong>User ID:</strong> <span id="userId">-</span></p>
+                    <p><strong>Username:</strong> <span id="username">-</span></p>
+                    <p><strong>Role:</strong> <span id="userRole">-</span></p>
+                    <p><strong>Status:</strong> <span style="color: #28a745;">Active</span></p>
+                </div>
+            </div>
+            
+            <!-- Capabilities Panel -->
+            <div class="card">
+                <h2>Your Capabilities</h2>
+                <p>Based on your role and current policies:</p>
+                <div id="capabilities" class="capabilities">
+                    <div class="loading">Loading your capabilities</div>
+                </div>
+            </div>
+            
+            <!-- Recent Activity -->
+            <div class="card">
+                <h2>Recent Activity</h2>
+                <div id="recentActivity">
+                    <div class="loading">Loading recent activity</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PAGE 2: Submit Action -->
+        <div id="page-actions" class="page" style="display:none;">
+            <div class="card">
+                <h2>Submit Database Action</h2>
+                <p>All actions are monitored and logged. Only submit legitimate requests.</p>
+                
+                <form id="actionForm">
+                    <div class="form-group">
+                        <label>Action Type:</label>
+                        <select id="actionType" required>
+                            <option value="">Select Action</option>
+                            <option value="READ">READ - View data</option>
+                            <option value="INSERT">INSERT - Create new record</option>
+                            <option value="UPDATE">UPDATE - Modify existing record</option>
+                            <option value="DELETE">DELETE - Remove record</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Target Table:</label>
+                        <select id="targetTable" required>
+                            <option value="">Select Table</option>
+                            <option value="products">products - Product catalog</option>
+                            <option value="users">users - User accounts</option>
+                            <option value="orders">orders - Order records</option>
+                            <option value="public_posts">public_posts - Public content</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Additional Data (optional):</label>
+                        <input type="text" id="actionData" placeholder="e.g., record ID or filter criteria" />
+                    </div>
+                    
+                    <div id="actionHint" class="hint" style="display:none;"></div>
+                    <button type="submit">Submit Action</button>
+                </form>
+            </div>
+            
+            <!-- Action Result -->
+            <div class="card">
+                <h2>Action Result</h2>
+                <div id="actionResult">
+                    <div class="empty-state">
+                        <h3>Ready for Action</h3>
+                        <p>Use the form above to submit database actions. All requests are monitored and logged.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PAGE 3: Activity History -->
+        <div id="page-history" class="page" style="display:none;">
+            <div class="card">
+                <h2>My Activity History</h2>
+                <p>Complete record of your interactions with the system.</p>
+                
+                <div style="margin: 20px 0;">
+                    <button onclick="userDashboard.loadMyActivity()">Refresh History</button>
+                </div>
+                
+                <div id="activityHistory">
+                    <div class="loading">Loading activity history</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/user.js"></script>
+    <script>
+        function showPage(page) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            document.querySelectorAll('[id^="nav-"]').forEach(n => n.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(`page-${page}`).style.display = 'block';
+            document.getElementById(`nav-${page}`).classList.add('active');
+            
+            // Load page-specific data
+            if (page === 'home') {
+                userDashboard.loadRecentActivity();
+                userDashboard.renderCapabilities();
+            } else if (page === 'history') {
+                userDashboard.loadMyActivity();
+            }
+        }
+        
+        // Global reference
+        let userDashboard;
+        document.addEventListener('DOMContentLoaded', () => {
+            userDashboard = new UserDashboard();
+        });
+    </script>
+</body>
+</html>

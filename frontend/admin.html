@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DAM Admin Dashboard</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body class="dashboard">
+    <div class="dashboard">
+        <div class="header">
+            <h1>DAM Admin Dashboard</h1>
+            <div class="user-info">
+                <div class="user-badge">
+                    <span id="adminDisplay">Loading...</span>
+                </div>
+                <button class="btn-logout" onclick="auth.logout()">Logout</button>
+            </div>
+        </div>
+        
+        <div class="nav">
+            <button id="nav-logs" class="active" onclick="showPage('logs')">Activity Timeline</button>
+            <button id="nav-violations" onclick="showPage('violations')">Violations</button>
+            <button id="nav-users" onclick="showPage('users')">User Activity</button>
+            <button id="nav-policies" onclick="showPage('policies')">Policies</button>
+            <button id="nav-capabilities" onclick="showPage('capabilities')">Capabilities Ledger</button>
+            <button id="nav-health" onclick="showPage('health')">System Health</button>
+        </div>
+        
+        <!-- PAGE 1: Activity Timeline -->
+        <div id="page-logs" class="page">
+            <div class="card">
+                <h2>System Activity Timeline</h2>
+                <div class="filters">
+                    <div class="search-box">
+                        <input type="text" id="filter-search" placeholder="Search logs..." />
+                    </div>
+                    <div class="filter-group">
+                        <label>User ID</label>
+                        <input type="number" id="filter-user" placeholder="Any" />
+                    </div>
+                    <div class="filter-group">
+                        <label>Table</label>
+                        <input type="text" id="filter-table" placeholder="Any" />
+                    </div>
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select id="filter-status">
+                            <option value="">All Status</option>
+                            <option value="ALLOWED">ALLOWED</option>
+                            <option value="DENIED">DENIED</option>
+                            <option value="POLICY_VIOLATION">POLICY_VIOLATION</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>From Date</label>
+                        <input type="date" id="filter-from" />
+                    </div>
+                    <div class="filter-group">
+                        <label>To Date</label>
+                        <input type="date" id="filter-to" />
+                    </div>
+                    <button onclick="adminDashboard.loadActivityLogs()">Apply Filters</button>
+                    <button class="btn-secondary" onclick="adminDashboard.clearFilters()">Clear</button>
+                </div>
+                <div id="logs-stats" class="stats-grid"></div>
+                <div id="logs-content">
+                    <div class="loading">Loading activity logs</div>
+                </div>
+                <div id="logs-pagination" class="pagination" style="display:none;"></div>
+            </div>
+        </div>
+        
+        <!-- PAGE 2: Violations -->
+        <div id="page-violations" class="page" style="display:none;">
+            <div class="card">
+                <h2>Violation Review & Forensics</h2>
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Severity</label>
+                        <select id="violation-severity">
+                            <option value="">All Severity</option>
+                            <option value="HIGH">HIGH</option>
+                            <option value="MEDIUM">MEDIUM</option>
+                            <option value="LOW">LOW</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>User ID</label>
+                        <input type="number" id="violation-user" placeholder="Any" />
+                    </div>
+                    <button onclick="adminDashboard.loadViolations()">Apply Filters</button>
+                    <button class="btn-secondary" onclick="adminDashboard.clearViolationFilters()">Clear</button>
+                </div>
+                <div id="violations-content">
+                    <div class="loading">Loading violations</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PAGE 3: User Activity -->
+        <div id="page-users" class="page" style="display:none;">
+            <div class="card">
+                <h2>User Activity Drilldown</h2>
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>User ID</label>
+                        <input type="number" id="user-id" placeholder="Enter User ID" required />
+                    </div>
+                    <div class="filter-group">
+                        <label>From Date</label>
+                        <input type="date" id="user-from" />
+                    </div>
+                    <div class="filter-group">
+                        <label>To Date</label>
+                        <input type="date" id="user-to" />
+                    </div>
+                    <button onclick="adminDashboard.loadUserActivity()">Load Activity</button>
+                </div>
+                <div id="users-content">
+                    <div class="empty-state">
+                        <h3>User Activity Lookup</h3>
+                        <p>Enter a User ID above to view detailed activity history for that user.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PAGE 4: Policies -->
+        <div id="page-policies" class="page" style="display:none;">
+            <div class="card">
+                <h2>Policy Visibility (Read-Only Constitution)</h2>
+                <div id="policies-content">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PAGE 5: Capabilities Ledger -->
+        <div id="page-capabilities" class="page" style="display:none;">
+            <div class="card">
+                <h2>Capabilities Ledger (Read-Only Constitutional Record)</h2>
+                <p>Live snapshot of what actions are defined as attemptable for each role, action, and table according to current policy.</p>
+                <div id="capabilities-content">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PAGE 6: System Health -->
+        <div id="page-health" class="page" style="display:none;">
+            <div class="card">
+                <h2>System Health & Integrity</h2>
+                <div id="health-content">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        function showPage(page) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            document.querySelectorAll('[id^="nav-"]').forEach(n => n.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(`page-${page}`).style.display = 'block';
+            document.getElementById(`nav-${page}`).classList.add('active');
+            
+            // Load page-specific data
+            adminDashboard.loadPageData(page);
+        }
+        
+        // Global reference
+        let adminDashboard;
+        document.addEventListener('DOMContentLoaded', () => {
+            adminDashboard = new AdminDashboard();
+        });
+    </script>
+</body>
+</html>

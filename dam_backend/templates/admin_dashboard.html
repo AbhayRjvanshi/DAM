@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DAM Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <div class="header">
+        <h1>DAM Admin Dashboard</h1>
+        <div>
+            <span>Admin User</span>
+            <button onclick="dashboard.logout()">Logout</button>
+        </div>
+    </div>
+    
+    <div class="nav">
+        <button data-page="logs" class="active">Activity Timeline</button>
+        <button data-page="violations">Violations</button>
+        <button data-page="users">User Activity</button>
+        <button data-page="policies">Policies</button>
+        <button data-page="capabilities">Capabilities Ledger</button>
+        <button data-page="health">System Health</button>
+    </div>
+    
+    <div class="content">
+        <!-- Page 1: Activity Timeline -->
+        <div id="page-logs">
+            <h2>System Activity Timeline</h2>
+            <div class="filters">
+                <input type="number" id="filter-user" placeholder="User ID" />
+                <input type="text" id="filter-table" placeholder="Table Name" />
+                <select id="filter-status">
+                    <option value="">All Status</option>
+                    <option value="ALLOWED">ALLOWED</option>
+                    <option value="DENIED">DENIED</option>
+                    <option value="POLICY_VIOLATION">POLICY_VIOLATION</option>
+                </select>
+                <input type="date" id="filter-from" />
+                <input type="date" id="filter-to" />
+                <button id="filter-logs">Filter</button>
+            </div>
+            <div id="logs-content">
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+        
+        <!-- Page 2: Violations -->
+        <div id="page-violations" style="display:none;">
+            <h2>Violation Review & Forensics</h2>
+            <div class="filters">
+                <select id="violation-severity">
+                    <option value="">All Severity</option>
+                    <option value="HIGH">HIGH</option>
+                    <option value="MEDIUM">MEDIUM</option>
+                    <option value="LOW">LOW</option>
+                </select>
+                <input type="number" id="violation-user" placeholder="User ID" />
+                <button id="filter-violations">Filter</button>
+            </div>
+            <div id="violations-content">
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+        
+        <!-- Page 3: User Activity -->
+        <div id="page-users" style="display:none;">
+            <h2>User Activity Drilldown</h2>
+            <div class="filters">
+                <input type="number" id="user-id" placeholder="User ID" />
+                <input type="date" id="user-from" />
+                <input type="date" id="user-to" />
+                <button id="load-user-activity">Load User Activity</button>
+            </div>
+            <div id="users-content">
+                <div class="empty-state">Enter a User ID to load activity</div>
+            </div>
+        </div>
+        
+        <!-- Page 4: Policies -->
+        <div id="page-policies" style="display:none;">
+            <h2>Policy Visibility (Read-Only Constitution)</h2>
+            <div id="policies-content">
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+        
+        <!-- Page 5: Capabilities Ledger -->
+        <div id="page-capabilities" style="display:none;">
+            <h2>Capabilities Ledger (Read-Only Constitutional Record)</h2>
+            <p>Live snapshot of what actions are defined as attemptable for each role, action, and table according to current policy.</p>
+            <div id="capabilities-content">
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+        
+        <!-- Page 6: System Health -->
+        <div id="page-health" style="display:none;">
+            <h2>System Health & Integrity</h2>
+            <div id="health-content">
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+    <script>
+        // Global reference for logout button
+        let dashboard;
+        document.addEventListener('DOMContentLoaded', () => {
+            dashboard = new AdminDashboard();
+        });
+    </script>
+</body>
+</html>
